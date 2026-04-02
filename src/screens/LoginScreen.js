@@ -4,7 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import InputField from '../components/InputField';
 import PrimaryButton from '../components/PrimaryButton';
-import { loginUser } from '../services/authService';
+import { loginUser, signInWithGoogle } from '../services/authService';
 
 const LoginScreen = ({ navigation }) => {
   const [email, setEmail] = useState('');
@@ -33,18 +33,39 @@ const LoginScreen = ({ navigation }) => {
       return;
     }
 
-    // 🔹 MOCK LOGIN (Firebase will be added later)
     setLoading(true);
-
-    setTimeout(() => {
+    try {
+      const result = await loginUser(email, password);
+      if (result.success) {
+        // Auth state is automatically updated via Firebase Auth
+        // App.js will detect the change and navigate to main app
+        // No need to manually navigate here
+      } else {
+        Alert.alert('Login Failed', result.error || 'Invalid email or password');
+      }
+    } catch (error) {
+      Alert.alert('Error', 'An error occurred during login');
+    } finally {
       setLoading(false);
+    }
+  };
 
-      // Navigate to main app
-      navigation.replace('MainTabs');
-
-      // OPTIONAL: show success
-      // Alert.alert('Success', 'Logged in successfully');
-    }, 800);
+  const handleGoogleSignIn = async () => {
+    setLoading(true);
+    try {
+      const result = await signInWithGoogle();
+      if (result.success) {
+        // Auth state is automatically updated via Firebase Auth
+        // App.js will detect the change and navigate to main app
+      } else {
+        Alert.alert('Google Sign-In Failed', result.error || 'Failed to sign in with Google');
+      }
+    } catch (error) {
+      console.error('Google sign-in error:', error);
+      Alert.alert('Error', 'An error occurred during Google sign-in');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -124,14 +145,12 @@ const LoginScreen = ({ navigation }) => {
         <View style={styles.socialLogin}>
           <Text style={styles.socialLoginText}>Continue with</Text>
           <View style={styles.socialButtons}>
-            <TouchableOpacity style={styles.socialButton}>
+            <TouchableOpacity 
+              style={styles.socialButton}
+              onPress={handleGoogleSignIn}
+              disabled={loading}
+            >
               <Ionicons name="logo-google" size={24} color="#DB4437" />
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.socialButton}>
-              <Ionicons name="logo-apple" size={24} color="#000" />
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.socialButton}>
-              <Ionicons name="logo-facebook" size={24} color="#4267B2" />
             </TouchableOpacity>
           </View>
         </View>

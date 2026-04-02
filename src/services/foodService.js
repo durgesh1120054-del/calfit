@@ -1,119 +1,146 @@
 /**
  * Food Service
  * Handles food logging and retrieval
- * TODO: Replace all functions with Firestore integration
+ * Integrated with Firestore
  */
 
-import { mockFoodLogs, getCurrentUserId, generateId } from '../utils/mockData';
+import { 
+  collection, 
+  addDoc, 
+  query, 
+  where, 
+  getDocs, 
+  deleteDoc, 
+  doc,
+  serverTimestamp 
+} from 'firebase/firestore';
+import { auth, db } from '../config/firebase';
 import FoodLog from '../models/FoodLog';
 
-// In-memory storage (mock)
-let foodLogs = [...mockFoodLogs];
+/**
+ * Get current user ID from Firebase Auth
+ */
+const getCurrentUserId = () => {
+  return auth.currentUser?.uid;
+};
 
 /**
  * Add food entry
- * TODO: Replace with Firestore addDoc() or setDoc()
  */
 export const addFood = async (foodData) => {
-  // Simulate API delay
-  await new Promise(resolve => setTimeout(resolve, 300));
-  
-  // TODO: Replace with Firestore
-  // const docRef = await addDoc(collection(db, 'foodLogs'), {
-  //   userId: getCurrentUserId(),
-  //   ...foodData,
-  //   date: new Date().toISOString().split('T')[0],
-  //   createdAt: serverTimestamp(),
-  // });
-  // return docRef.id;
-  
-  // Mock implementation
-  const newFoodLog = new FoodLog({
-    id: generateId(),
-    userId: getCurrentUserId(),
-    ...foodData,
-    date: new Date().toISOString().split('T')[0],
-    createdAt: new Date().toISOString(),
-  });
-  foodLogs.push(newFoodLog);
-  return { success: true, foodLog: newFoodLog };
+  try {
+    const userId = getCurrentUserId();
+    if (!userId) {
+      return { success: false, error: 'User not authenticated' };
+    }
+    
+    const targetDate = foodData.date || new Date().toISOString().split('T')[0];
+    const foodLogData = {
+      userId,
+      ...foodData,
+      date: targetDate,
+      createdAt: serverTimestamp(),
+    };
+    
+    const docRef = await addDoc(collection(db, 'foodLogs'), foodLogData);
+    const newFoodLog = new FoodLog({
+      id: docRef.id,
+      ...foodLogData,
+      createdAt: new Date().toISOString(),
+    });
+    
+    return { success: true, foodLog: newFoodLog };
+  } catch (error) {
+    console.error('Add food error:', error);
+    return { success: false, error: error.message || 'Failed to add food' };
+  }
 };
 
 /**
  * Get food logs for a specific date
- * TODO: Replace with Firestore query where('date', '==', date)
  */
 export const getFoodLogsByDate = async (date) => {
-  // Simulate API delay
-  await new Promise(resolve => setTimeout(resolve, 200));
-  
-  // TODO: Replace with Firestore
-  // const q = query(
-  //   collection(db, 'foodLogs'),
-  //   where('userId', '==', getCurrentUserId()),
-  //   where('date', '==', date)
-  // );
-  // const querySnapshot = await getDocs(q);
-  // return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-  
-  // Mock implementation
-  const targetDate = date || new Date().toISOString().split('T')[0];
-  return foodLogs.filter(log => log.userId === getCurrentUserId() && log.date === targetDate);
+  try {
+    const userId = getCurrentUserId();
+    if (!userId) {
+      return [];
+    }
+    
+    const targetDate = date || new Date().toISOString().split('T')[0];
+    const q = query(
+      collection(db, 'foodLogs'),
+      where('userId', '==', userId),
+      where('date', '==', targetDate)
+    );
+    
+    const querySnapshot = await getDocs(q);
+    return querySnapshot.docs.map(doc => {
+      const data = doc.data();
+      return new FoodLog({
+        id: doc.id,
+        ...data,
+        createdAt: data.createdAt?.toDate?.()?.toISOString() || data.createdAt,
+      });
+    });
+  } catch (error) {
+    console.error('Get food logs by date error:', error);
+    return [];
+  }
 };
 
 /**
  * Get all food logs
- * TODO: Replace with Firestore query where('userId', '==', userId)
  */
 export const getAllFoodLogs = async () => {
-  // Simulate API delay
-  await new Promise(resolve => setTimeout(resolve, 200));
-  
-  // TODO: Replace with Firestore
-  // const q = query(collection(db, 'foodLogs'), where('userId', '==', getCurrentUserId()));
-  // const querySnapshot = await getDocs(q);
-  // return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-  
-  // Mock implementation
-  return foodLogs.filter(log => log.userId === getCurrentUserId());
+  try {
+    const userId = getCurrentUserId();
+    if (!userId) {
+      return [];
+    }
+    
+    const q = query(
+      collection(db, 'foodLogs'),
+      where('userId', '==', userId)
+    );
+    
+    const querySnapshot = await getDocs(q);
+    return querySnapshot.docs.map(doc => {
+      const data = doc.data();
+      return new FoodLog({
+        id: doc.id,
+        ...data,
+        createdAt: data.createdAt?.toDate?.()?.toISOString() || data.createdAt,
+      });
+    });
+  } catch (error) {
+    console.error('Get all food logs error:', error);
+    return [];
+  }
 };
 
 /**
  * Delete food entry
- * TODO: Replace with Firestore deleteDoc()
  */
 export const deleteFood = async (foodId) => {
-  // Simulate API delay
-  await new Promise(resolve => setTimeout(resolve, 200));
-  
-  // TODO: Replace with Firestore
-  // await deleteDoc(doc(db, 'foodLogs', foodId));
-  
-  // Mock implementation
-  const index = foodLogs.findIndex(log => log.id === foodId);
-  if (index !== -1) {
-    foodLogs.splice(index, 1);
+  try {
+    await deleteDoc(doc(db, 'foodLogs', foodId));
     return { success: true };
+  } catch (error) {
+    console.error('Delete food error:', error);
+    return { success: false, error: error.message || 'Failed to delete food' };
   }
-  return { success: false, error: 'Food log not found' };
 };
 
 /**
  * Get total calories consumed for a date
- * TODO: Replace with Firestore aggregation query
  */
 export const getTotalCaloriesByDate = async (date) => {
-  // TODO: Replace with Firestore aggregation
-  // const q = query(
-  //   collection(db, 'foodLogs'),
-  //   where('userId', '==', getCurrentUserId()),
-  //   where('date', '==', date)
-  // );
-  // const querySnapshot = await getDocs(q);
-  // return querySnapshot.docs.reduce((sum, doc) => sum + doc.data().calories, 0);
-  
-  // Mock implementation
-  const logs = await getFoodLogsByDate(date);
-  return logs.reduce((sum, log) => sum + log.calories, 0);
+  try {
+    const logs = await getFoodLogsByDate(date);
+    return logs.reduce((sum, log) => sum + (log.calories || 0), 0);
+  } catch (error) {
+    console.error('Get total calories error:', error);
+    return 0;
+  }
 };
 

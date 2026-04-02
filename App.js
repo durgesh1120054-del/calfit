@@ -3,45 +3,23 @@ import { NavigationContainer } from '@react-navigation/native';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import AuthNavigator from './src/navigation/AuthNavigator';
 import TabNavigator from './src/navigation/TabNavigator';
-import { getCurrentUser } from './src/services/authService';
-import { subscribeToAuthState } from './src/utils/authState';
+import { onAuthStateChange } from './src/services/authService';
 
 const App = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    checkAuthState();
-    
-    // Subscribe to auth state changes
-    // TODO: Replace with Firebase Auth onAuthStateChanged listener
-    // const unsubscribe = onAuthStateChanged(auth, (user) => {
-    //   setIsAuthenticated(!!user);
-    //   setLoading(false);
-    // });
-    
-    // Mock implementation - listen to auth state changes
-    const unsubscribe = subscribeToAuthState((authenticated) => {
-      setIsAuthenticated(authenticated);
+    // Subscribe to Firebase Auth state changes
+    const unsubscribe = onAuthStateChange((user) => {
+      setIsAuthenticated(!!user);
+      setLoading(false);
     });
     
     return () => {
       unsubscribe();
     };
   }, []);
-
-  const checkAuthState = async () => {
-    try {
-      // Mock implementation
-      const user = await getCurrentUser();
-      setIsAuthenticated(!!user);
-    } catch (error) {
-      console.error('Error checking auth state:', error);
-      setIsAuthenticated(false);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   if (loading) {
     return (

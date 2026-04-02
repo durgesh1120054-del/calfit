@@ -5,6 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
+    "scheme": "calfit",
     "splash": {
       "resizeMode": "contain",
       "backgroundColor": "#4CAF50"
@@ -16,12 +17,21 @@
       "supportsTablet": true
     },
     "android": {
-  "softwareKeyboardLayoutMode": "resize",
-  "adaptiveIcon": {
-    "backgroundColor": "#4CAF50"
+      "package": "com.calfit.app",
+      "googleServicesFile": "./google-services.json",
+      "softwareKeyboardLayoutMode": "resize",
+      "adaptiveIcon": {
+        "backgroundColor": "#4CAF50"
+      }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "1003e414-d755-4fb5-8662-e63796dff343"
+      }
+    },
+    "plugins": [
+      "expo-font",
+      "@react-native-google-signin/google-signin"
+    ]
   }
 }
-
-  }
-}
-

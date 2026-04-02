@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "817072788076",
+    "project_id": "calfit-7d1b8",
+    "storage_bucket": "calfit-7d1b8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:817072788076:android:4d0fa3159410c224377e49",
+        "android_client_info": {
+          "package_name": "com.calfit.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCOFvd0HnkCdfDAxBUiVZoiY8DiRqW87kg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
